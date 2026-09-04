@@ -32,12 +32,10 @@ st.markdown(
     """
     <style>
 
-    /* Main background */
     .stApp {
         background-color: #f8fafc;
     }
 
-    /* Header */
     .main-title {
         font-size: 42px;
         font-weight: 800;
@@ -51,7 +49,6 @@ st.markdown(
         margin-bottom: 20px;
     }
 
-    /* Cards */
     .metric-card {
         background: white;
         padding: 20px;
@@ -74,7 +71,6 @@ st.markdown(
         margin-top: 8px;
     }
 
-    /* Skill badge */
     .skill {
         display: inline-block;
         padding: 7px 13px;
@@ -87,7 +83,6 @@ st.markdown(
         font-weight: 600;
     }
 
-    /* Job card */
     .job-card {
         background: white;
         padding: 22px;
@@ -103,7 +98,6 @@ st.markdown(
         color: #111827;
     }
 
-    /* Section heading */
     .section-heading {
         font-size: 25px;
         font-weight: 750;
@@ -112,7 +106,6 @@ st.markdown(
         margin-bottom: 12px;
     }
 
-    /* Info box */
     .info-card {
         background: white;
         padding: 22px;
@@ -121,7 +114,6 @@ st.markdown(
         margin-bottom: 18px;
     }
 
-    /* Roadmap card */
     .roadmap-card {
         background: white;
         padding: 20px;
@@ -130,13 +122,11 @@ st.markdown(
         margin-bottom: 15px;
     }
 
-    /* Sidebar */
     section[data-testid="stSidebar"] {
         background-color: #ffffff;
         border-right: 1px solid #e2e8f0;
     }
 
-    /* Upload box */
     [data-testid="stFileUploader"] {
         background: white;
         padding: 15px;
@@ -144,7 +134,6 @@ st.markdown(
         border: 1px solid #e2e8f0;
     }
 
-    /* Remove excessive top spacing */
     .block-container {
         padding-top: 2rem;
         padding-bottom: 3rem;
@@ -176,13 +165,20 @@ st.sidebar.markdown("### 🔍 What We Analyze")
 
 st.sidebar.markdown(
     """
-    ✅ Resume Quality Score  
-    ✅ Technical Skills  
-    ✅ Resume Sections  
-    ✅ Job Role Matching  
-    ✅ AI/NLP Similarity  
-    ✅ Skill Gaps  
-    ✅ Learning Roadmap  
+    ✅ Resume Quality Score
+
+    ✅ Technical Skills
+
+    ✅ Resume Sections
+
+    ✅ Job Role Matching
+
+    ✅ AI/NLP Similarity
+
+    ✅ Skill Gaps
+
+    ✅ Learning Roadmap
+
     ✅ Improvement Suggestions
     """
 )
@@ -233,9 +229,7 @@ if uploaded_file is not None:
 
     with st.spinner("🔍 Analyzing your resume..."):
 
-        resume_text = extract_text(
-            uploaded_file
-        )
+        resume_text = extract_text(uploaded_file)
 
     if not resume_text.strip():
 
@@ -250,9 +244,7 @@ if uploaded_file is not None:
     # SKILL EXTRACTION
     # =====================================================
 
-    skills = extract_skills(
-        resume_text
-    )
+    skills = extract_skills(resume_text)
 
 
     # =====================================================
@@ -432,9 +424,7 @@ if uploaded_file is not None:
         )
 
         st.bar_chart(
-            breakdown_df.set_index(
-                "Category"
-            )
+            breakdown_df.set_index("Category")
         )
 
 
@@ -486,9 +476,7 @@ if uploaded_file is not None:
         unsafe_allow_html=True
     )
 
-    section_details = breakdown[
-        "Section Details"
-    ]
+    section_details = breakdown["Section Details"]
 
     section_col1, section_col2 = st.columns(2)
 
@@ -514,9 +502,7 @@ if uploaded_file is not None:
 
     with section_col2:
 
-        contact_details = breakdown[
-            "Contact Details"
-        ]
+        contact_details = breakdown["Contact Details"]
 
         st.markdown(
             "### 📞 Contact Information"
@@ -679,9 +665,8 @@ if uploaded_file is not None:
             unsafe_allow_html=True
         )
 
-        missing_skills = best_job[
-            "Missing Skills"
-        ]
+        missing_skills = best_job["Missing Skills"]
+
 
         if missing_skills:
 
@@ -691,6 +676,7 @@ if uploaded_file is not None:
                 f"consider learning the following skills:"
             )
 
+
             for index, skill in enumerate(
                 missing_skills,
                 start=1
@@ -699,6 +685,7 @@ if uploaded_file is not None:
                 st.markdown(
                     f"**{index}. {skill}**"
                 )
+
 
         else:
 
@@ -722,12 +709,14 @@ if uploaded_file is not None:
             missing_skills
         )
 
+
         if roadmap:
 
             st.info(
                 "This roadmap is generated according "
                 "to the skill gaps of your best career match."
             )
+
 
             for index, item in enumerate(
                 roadmap,
@@ -773,11 +762,12 @@ if uploaded_file is not None:
                         "📚 **Topics to Learn:**"
                     )
 
-                    for topic in item["Topics"]:
-
-                        st.write(
-                            f"• {topic}"
-                        )
+                    # FIXED: Topics is a string, not a list.
+                    # Display it as normal text instead of
+                    # looping through individual characters.
+                    st.write(
+                        item["Topics"]
+                    )
 
 
                 st.divider()
