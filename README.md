@@ -1,26 +1,30 @@
-# 📄 AI Resume Analyzer & Job Recommendation System
+# AI Resume Analyzer & Job Recommendation System
 
-An AI-powered resume analysis system that analyzes resumes, extracts technical skills, evaluates resume quality, recommends suitable career roles, identifies skill gaps, and generates a personalized learning roadmap.
+An AI-powered resume analysis and career recommendation system that analyzes resumes, extracts technical skills, evaluates resume quality, recommends suitable job roles, identifies skill gaps, and generates a personalized learning roadmap.
 
----
+## 🚀 Live Demo
 
-## 🚀 Project Overview
+**Streamlit App:**  
+https://ai-resume-analyzer-e5qw96dus45khnxxyjdq5o.streamlit.app/
 
-The AI Resume Analyzer & Job Recommendation System helps students and job seekers understand how well their resume matches different technical career roles.
+## 📌 Project Overview
 
-The system accepts resumes in PDF and DOCX formats and automatically performs:
+The **AI Resume Analyzer & Job Recommendation System** helps students and job seekers analyze their resumes and understand their suitability for different technical career roles.
+
+The application accepts resumes in **PDF and DOCX** formats and performs automated analysis using Python, NLP techniques, and Machine Learning.
+
+### The system performs:
 
 - Resume text extraction
 - Technical skill detection
 - Resume quality scoring
 - Resume section analysis
+- ATS-style analysis
 - AI/NLP-based job matching
 - Skill gap analysis
 - Career recommendations
 - Personalized learning roadmap
 - Resume improvement suggestions
-
-The project is built using Python, Streamlit, Pandas, NumPy and Scikit-learn.
 
 ---
 
@@ -28,62 +32,66 @@ The project is built using Python, Streamlit, Pandas, NumPy and Scikit-learn.
 
 ### 📄 Resume Upload
 
-Upload your resume in:
+Users can upload resumes in:
 
-- PDF
-- DOCX
+- PDF format
+- DOCX format
 
 ### 🧠 Skill Extraction
 
-Automatically detects technical skills such as:
+The system automatically detects technical skills such as:
 
 - Python
-- C++
+- C / C++
 - Java
+- JavaScript
+- HTML
+- CSS
 - SQL
 - Pandas
 - NumPy
 - Machine Learning
 - Deep Learning
 - NLP
+- Data Science
+- Data Analytics
 - Power BI
 - Excel
 - TensorFlow
 - PyTorch
 - Git
+- GitHub
 - Streamlit
 - Flask
 - Django
-- And many more
+- Statistics
+- Feature Engineering
+- Predictive Modeling
 
 ### 📊 Resume Quality Score
 
-The system calculates a score out of 100 based on:
+The application generates a score out of **100** based on:
 
-- Technical Skills
-- Resume Sections
-- Content
-- Contact Information
+- Technical skills
+- Important resume sections
+- Resume content length
+- Contact information
 
 ### 📋 Resume Section Analysis
 
-Checks whether important sections are present:
+The system checks for important sections including:
 
 - Profile / Summary
 - Education
-- Experience
+- Experience / Internship
 - Projects
 - Skills
 
-### 💡 Resume Improvement Suggestions
-
-The system provides suggestions to improve the resume based on detected weaknesses.
-
 ### 🎯 Job Role Recommendation
 
-The system compares the resume with predefined job profiles and recommends suitable roles.
+The system compares the resume with predefined job profiles and recommends suitable career roles.
 
-Example roles:
+Supported roles include:
 
 - Data Scientist
 - Data Analyst
@@ -94,49 +102,61 @@ Example roles:
 - Business Analyst
 - Frontend Developer
 
-### 🤖 AI/NLP Similarity
+### 🤖 AI/NLP-Based Job Matching
 
-Uses TF-IDF Vectorization and Cosine Similarity to compare resume content with job-role profiles.
+The project uses:
 
-### 📚 Skill Gap Analysis
+- TF-IDF Vectorization
+- Cosine Similarity
+- Skill-based matching
 
-Identifies skills required for the recommended job role that are missing from the resume.
+to compare resume content with job-role requirements.
 
-### 🚀 Personalized Learning Roadmap
+### 📌 Skill Gap Analysis
 
-Generates a learning roadmap based on missing skills.
+The application identifies:
 
-For each skill, the system provides:
+- Skills already present in the resume
+- Required skills
+- Missing skills
 
-- Why the skill is important
+for the recommended career roles.
+
+### 📚 Personalized Learning Roadmap
+
+Based on missing skills, the system generates a personalized learning roadmap containing:
+
+- Skill name
+- Importance of the skill
 - Topics to learn
 - Priority
 - Estimated learning time
 
-### 📈 Career Match Analytics
+### 💡 Resume Improvement Suggestions
 
-Displays the top recommended job roles with their matching scores.
+The application provides suggestions based on detected resume weaknesses and missing sections.
 
 ---
 
-## 🛠️ Tech Stack
+## 🛠️ Technology Stack
 
 | Technology | Purpose |
-|------------|---------|
+|---|---|
 | Python | Core programming language |
 | Streamlit | Web application and dashboard |
 | Pandas | Data processing |
 | NumPy | Numerical computing |
-| Scikit-learn | TF-IDF and cosine similarity |
+| Scikit-learn | TF-IDF and Cosine Similarity |
 | pdfplumber | PDF text extraction |
 | python-docx | DOCX text extraction |
+| Regular Expressions | Skill extraction |
 | Matplotlib | Data visualization |
 | Git | Version control |
-| GitHub | Project hosting |
+| GitHub | Source code hosting |
 
 ---
 
-## 🏗️ Project Structure
+## 📁 Project Structure
 
 ```text
 AI-Resume-Analyzer/
@@ -162,8 +182,6 @@ AI-Resume-Analyzer/
 
 ## ⚙️ How It Works
 
-The system follows a simple AI-powered resume analysis workflow:
-
 ```text
 Resume Upload
       ↓
@@ -182,133 +200,121 @@ Skill Gap Analysis
 Personalized Learning Roadmap
       ↓
 Resume Improvement Suggestions
-### 🔍 Analysis Process
+## 📊 Job Role Dataset
 
-1. **Resume Upload**  
-   Upload your resume in PDF or DOCX format.
+The project contains a predefined dataset of technical job roles and their required skills.
 
-2. **Text Extraction**  
-   The system extracts text from the uploaded resume.
+File:
 
-3. **Skill Extraction**  
-   Technical skills are automatically detected.
+```text
+data/job_roles.csv
+The dataset is used to calculate skill matching and recommend suitable career roles.
 
-4. **Resume Scoring**  
-   The resume is scored based on skills, sections, content and contact information.
-
-5. **Job Matching**  
-   The system matches the resume with suitable job roles using TF-IDF and Cosine Similarity.
-
-6. **Skill Gap Analysis**  
-   Missing skills required for the recommended job role are identified.
-
-7. **Learning Roadmap**  
-   A personalized learning roadmap is generated for missing skills.
-
-8. **Improvement Suggestions**  
-   The system provides suggestions to improve the resume.
-   ---
-
-## ✨ Key Features
-
-- 📄 **PDF & DOCX Resume Upload**
-- 🔍 **Automatic Resume Text Extraction**
-- 🧠 **AI-Based Skill Detection**
-- 📊 **Resume Quality Score**
-- 🎯 **ATS-Style Resume Analysis**
-- 💼 **Job Role Recommendations**
-- 📌 **Skill Match Percentage**
-- ❌ **Missing Skill Detection**
-- 📚 **Personalized Learning Roadmap**
-- 💡 **Resume Improvement Suggestions**
-- 📈 **Career Match Analytics**
-- 🎨 **Professional Streamlit Dashboard**
-- ⚡ **Fast Resume Analysis**
 ---
 
-## 🛠️ Technologies Used
-
-| Technology | Purpose |
-|---|---|
-| Python | Core programming language |
-| Streamlit | Web application and dashboard |
-| Pandas | Data processing |
-| NumPy | Numerical operations |
-| Scikit-learn | TF-IDF and Cosine Similarity |
-| pdfplumber | PDF text extraction |
-| python-docx | DOCX text extraction |
-| Regular Expressions | Skill detection |
-| Git & GitHub | Version control and project hosting |
----
-
-## 🚀 How to Run the Project
+## 🚀 How to Run Locally
 
 ### 1. Clone the Repository
 
-```bash
-git clone https://github.com/your-username/AI-Resume-Analyzer.git
+git clone https://github.com/vs9829990151-dotcom/AI-Resume-Analyzer.git
 cd AI-Resume-Analyzer
+
 ### 2. Create Virtual Environment
 
-```bash
 python -m venv venv
+
 ### 3. Activate Virtual Environment
 
-**Windows:**
+For Windows:
 
-```bash
 venv\Scripts\activate
+
 ### 4. Install Dependencies
 
-```bash
 pip install -r requirements.txt
+
 ### 5. Run the Application
 
-```bash
 streamlit run app.py
----
 
-## 📊 Project Workflow
-```text
-Resume Upload
-      ↓
-Text Extraction
-      ↓
-Skill Detection
-      ↓
-Resume Scoring
-      ↓
-Job Role Matching
-      ↓
-Skill Gap Analysis
-      ↓
-Learning Roadmap
-      ↓
-Improvement Suggestions
+The application will open in your browser.
+
 ---
 
 ## 📸 Application Screenshots
-### 🎯 Use Cases
 
-- Students can analyze their resumes before applying for placements.
-- Job seekers can identify missing skills for their target roles.
-- Candidates can discover suitable career opportunities.
-- Users can create a personalized learning plan based on their skill gaps.
+Screenshots of the application can be added in the `screenshots/` directory.
+
+Recommended screenshots:
+
+1. Resume Upload
+2. Resume Score
+3. Detected Skills
+4. Job Recommendations
+5. Skill Gap Analysis
+6. Personalized Learning Roadmap
+
 ---
 
+## 🎯 Use Cases
+
+- Students can analyze their resumes before placement applications.
+- Job seekers can identify missing technical skills.
+- Candidates can discover suitable career roles.
+- Users can understand their resume strengths and weaknesses.
+- Students can create a personalized learning plan.
+- Candidates can improve their resumes before applying for jobs.
+
+---
 ## 🔮 Future Enhancements
 
-- 🤖 Advanced NLP-based resume understanding
-- 🧠 Deep Learning-based skill extraction
-- 🌐 Real-time job listing integration
-- 🎯 More accurate ATS score prediction
-- 📈 Job market trend analysis
-- 👤 User login and resume history
-- ☁️ Cloud deployment
+Future versions of the project can include:
+
+- Advanced NLP-based resume understanding
+- Transformer-based skill extraction
+- Deep Learning-based resume analysis
+- Real-time job API integration
+- LinkedIn job recommendations
+- Resume keyword optimization
+- Multiple resume comparison
+- Job description matching
+- Resume improvement using Generative AI
+- Cloud-based database
+- User authentication
+- Resume builder functionality
+
+---
+
+## 🌐 Deployment
+
+The application is deployed using **Streamlit Community Cloud**.
+
+**Live Application:**  
+https://ai-resume-analyzer-e5qw96dus45khnxxyjdq5o.streamlit.app/
+
+**Source Code:**  
+https://github.com/vs9829990151-dotcom/AI-Resume-Analyzer
+
 ---
 
 ## 👨‍💻 Author
 
-Developed as a portfolio project to demonstrate skills in Python, Machine Learning, NLP, Data Analysis and Streamlit.
+**Vishal Singh**
+
+BCA Artificial Intelligence & Machine Learning Student  
+Poornima University
+
+This project was developed as a portfolio project to demonstrate practical skills in:
+
+- Python
+- Machine Learning
+- NLP
+- Data Analysis
+- Streamlit
+- Git & GitHub
 
 ---
+
+## ⭐ Project Highlights
+
+**AI Resume Analyzer → Skill Extraction → Resume Scoring → Job Recommendation → Skill Gap Analysis → Personalized Learning Roadmap**
