@@ -49,51 +49,83 @@ SKILLS = [
 
 SKILL_ALIASES = {
 
-    "ml": "Machine Learning",
-    "machine learning": "Machine Learning",
+    "python": "Python",
 
-    "dl": "Deep Learning",
+    "c++": "C++",
+    "cpp": "C++",
+
+    "c": "C",
+
+    "java": "Java",
+
+    "javascript": "JavaScript",
+    "java script": "JavaScript",
+    "js": "JavaScript",
+
+    "html": "HTML",
+    "html5": "HTML",
+
+    "css": "CSS",
+    "css3": "CSS",
+
+    "sql": "SQL",
+    "mysql": "SQL",
+    "postgresql": "SQL",
+    "postgres": "SQL",
+
+    "pandas": "Pandas",
+
+    "numpy": "NumPy",
+
+    "scikit-learn": "Scikit-learn",
+    "scikit learn": "Scikit-learn",
+    "sklearn": "Scikit-learn",
+
+    "machine learning": "Machine Learning",
+    "machine-learning": "Machine Learning",
+    "ml": "Machine Learning",
+
     "deep learning": "Deep Learning",
+    "deep-learning": "Deep Learning",
+    "dl": "Deep Learning",
 
     "nlp": "NLP",
     "natural language processing": "NLP",
 
-    "powerbi": "Power BI",
-    "power bi": "Power BI",
-
-    "scikit learn": "Scikit-learn",
-    "scikit-learn": "Scikit-learn",
-    "sklearn": "Scikit-learn",
-
-    "numpy": "NumPy",
-    "pandas": "Pandas",
-
-    "tensorflow": "TensorFlow",
-    "pytorch": "PyTorch",
-
-    "javascript": "JavaScript",
-    "java script": "JavaScript",
-
-    "html5": "HTML",
-    "css3": "CSS",
-
     "data science": "Data Science",
+
     "data analytics": "Data Analytics",
 
     "power bi": "Power BI",
+    "powerbi": "Power BI",
+
     "tableau": "Tableau",
 
-    "github": "GitHub",
-    "git": "Git",
-
-    "streamlit": "Streamlit",
-    "flask": "Flask",
-    "django": "Django",
-
     "sas": "SAS",
+
     "sas viya": "SAS Viya",
 
     "excel": "Excel",
+
+    "tensorflow": "TensorFlow",
+
+    "pytorch": "PyTorch",
+
+    "keras": "Keras",
+
+    "matplotlib": "Matplotlib",
+
+    "seaborn": "Seaborn",
+
+    "git": "Git",
+
+    "github": "GitHub",
+
+    "flask": "Flask",
+
+    "streamlit": "Streamlit",
+
+    "django": "Django",
 
     "statistics": "Statistics",
 
@@ -111,29 +143,36 @@ def extract_skills(text):
 
     found_skills = set()
 
+    if not text:
+        return []
+
     text_lower = text.lower()
 
-    # ----------------------------------------------
-    # Check standard skills
-    # ----------------------------------------------
+
+    # --------------------------------------------------
+    # CHECK STANDARD SKILLS
+    # --------------------------------------------------
 
     for skill in SKILLS:
 
         skill_lower = skill.lower()
 
+
+        # Special handling for C
         if skill_lower == "c":
 
             pattern = r"(?<![a-z0-9+#])c(?![a-z0-9+#])"
 
+
+        # Special handling for C++
         elif skill_lower == "c++":
 
             pattern = r"(?<![a-z0-9])c\+\+(?![a-z0-9])"
 
+
         else:
 
-            escaped_skill = re.escape(
-                skill_lower
-            )
+            escaped_skill = re.escape(skill_lower)
 
             pattern = (
                 r"(?<![a-z0-9])"
@@ -141,47 +180,55 @@ def extract_skills(text):
                 + r"(?![a-z0-9])"
             )
 
+
         if re.search(pattern, text_lower):
 
             found_skills.add(skill)
 
 
-    # ----------------------------------------------
-    # Check aliases
-    # ----------------------------------------------
+    # --------------------------------------------------
+    # CHECK ALIASES
+    # --------------------------------------------------
 
     for alias, standard_skill in SKILL_ALIASES.items():
 
         escaped_alias = re.escape(alias)
 
-        pattern = (
-            r"(?<![a-z0-9])"
-            + escaped_alias
-            + r"(?![a-z0-9])"
-        )
+        # C alias requires special boundary
+        if alias == "c":
 
-        if re.search(pattern, text_lower):
+            pattern = r"(?<![a-z0-9+#])c(?![a-z0-9+#])"
 
-            found_skills.add(
-                standard_skill
+        # C++ alias requires special boundary
+        elif alias == "c++":
+
+            pattern = r"(?<![a-z0-9])c\+\+(?![a-z0-9])"
+
+        else:
+
+            pattern = (
+                r"(?<![a-z0-9])"
+                + escaped_alias
+                + r"(?![a-z0-9])"
             )
 
 
-    # ----------------------------------------------
-    # Remove duplicate concepts
-    # ----------------------------------------------
+        if re.search(pattern, text_lower):
 
-    if "NLP" in found_skills:
-
-        found_skills.discard(
-            "Natural Language Processing"
-        )
+            found_skills.add(standard_skill)
 
 
-    # ----------------------------------------------
-    # Sort skills alphabetically
-    # ----------------------------------------------
+    # --------------------------------------------------
+    # REMOVE DUPLICATES
+    # --------------------------------------------------
 
-    return sorted(
-        found_skills
-    )
+    # NLP and Natural Language Processing
+    # are treated as the same skill.
+    found_skills.discard("Natural Language Processing")
+
+
+    # --------------------------------------------------
+    # SORT SKILLS
+    # --------------------------------------------------
+
+    return sorted(found_skills)

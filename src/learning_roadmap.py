@@ -144,16 +144,21 @@ def normalize_skill_name(skill):
         "django": "Django"
     }
 
-    return aliases.get(skill.lower().strip(), skill)
+    return aliases.get(
+        skill.lower().strip(),
+        skill
+    )
 
 
 def get_learning_roadmap(missing_skills):
     roadmap = []
 
     for skill in missing_skills:
+
         normalized_skill = normalize_skill_name(skill)
 
         if normalized_skill in LEARNING_ROADMAP:
+
             roadmap.append({
                 "Skill": normalized_skill,
                 "Why": LEARNING_ROADMAP[normalized_skill]["Why"],

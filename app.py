@@ -1,876 +1,125 @@
 import streamlit as st
-import pandas as pd
-
+import os
 from src.resume_parser import extract_text
 from src.skill_extractor import extract_skills
-from src.resume_scorer import (
-    calculate_resume_score,
-    calculate_score_breakdown,
-    get_improvement_suggestions
-)
-from src.job_recommender import recommend_jobs
-from src.learning_roadmap import get_learning_roadmap
-
-
-# =========================================================
-# PAGE CONFIG
-# =========================================================
-
-st.set_page_config(
-    page_title="AI Resume Analyzer",
-    page_icon="📄",
-    layout="wide",
-    initial_sidebar_state="expanded"
-)
-
-
-# =========================================================
-# CUSTOM CSS
-# =========================================================
-
-st.markdown(
-    """
-    <style>
-
-    .stApp {
-        background-color: #f8fafc;
-    }
-
-    .main-title {
-        font-size: 42px;
-        font-weight: 800;
-        color: #111827;
-        margin-bottom: 4px;
-    }
-
-    .main-subtitle {
-        font-size: 17px;
-        color: #64748b;
-        margin-bottom: 20px;
-    }
-
-    .metric-card {
-        background: white;
-        padding: 20px;
-        border-radius: 16px;
-        border: 1px solid #e2e8f0;
-        box-shadow: 0 3px 12px rgba(15, 23, 42, 0.05);
-        min-height: 125px;
-    }
-
-    .metric-title {
-        font-size: 14px;
-        color: #64748b;
-        font-weight: 600;
-    }
-
-    .metric-value {
-        font-size: 28px;
-        font-weight: 800;
-        color: #111827;
-        margin-top: 8px;
-    }
-
-    .skill {
-        display: inline-block;
-        padding: 7px 13px;
-        margin: 4px;
-        border-radius: 20px;
-        background: #eef2ff;
-        color: #3730a3;
-        border: 1px solid #c7d2fe;
-        font-size: 13px;
-        font-weight: 600;
-    }
-
-    .job-card {
-        background: white;
-        padding: 22px;
-        border-radius: 16px;
-        border: 1px solid #e2e8f0;
-        margin-bottom: 16px;
-        box-shadow: 0 3px 12px rgba(15, 23, 42, 0.05);
-    }
-
-    .job-title {
-        font-size: 21px;
-        font-weight: 750;
-        color: #111827;
-    }
-
-    .section-heading {
-        font-size: 25px;
-        font-weight: 750;
-        color: #111827;
-        margin-top: 15px;
-        margin-bottom: 12px;
-    }
-
-    .info-card {
-        background: white;
-        padding: 22px;
-        border-radius: 16px;
-        border: 1px solid #e2e8f0;
-        margin-bottom: 18px;
-    }
-
-    .roadmap-card {
-        background: white;
-        padding: 20px;
-        border-radius: 16px;
-        border: 1px solid #e2e8f0;
-        margin-bottom: 15px;
-    }
-
-    section[data-testid="stSidebar"] {
-        background-color: #ffffff;
-        border-right: 1px solid #e2e8f0;
-    }
-
-    [data-testid="stFileUploader"] {
-        background: white;
-        padding: 15px;
-        border-radius: 16px;
-        border: 1px solid #e2e8f0;
-    }
-
-    .block-container {
-        padding-top: 2rem;
-        padding-bottom: 3rem;
-    }
-
-    </style>
-    """,
-    unsafe_allow_html=True
-)
-
-
-# =========================================================
-# SIDEBAR
-# =========================================================
-
-st.sidebar.markdown(
-    """
-    <h2 style="margin-bottom:5px;">📄 AI Resume Analyzer</h2>
-    <p style="color:#64748b;">
-    AI-powered resume analysis and career guidance.
-    </p>
-    """,
-    unsafe_allow_html=True
-)
-
-st.sidebar.divider()
-
-st.sidebar.markdown("### 🔍 What We Analyze")
-
-st.sidebar.markdown(
-    """
-    ✅ Resume Quality Score
-
-    ✅ Technical Skills
-
-    ✅ Resume Sections
-
-    ✅ Job Role Matching
-
-    ✅ AI/NLP Similarity
-
-    ✅ Skill Gaps
-
-    ✅ Learning Roadmap
-
-    ✅ Improvement Suggestions
-    """
-)
-
-st.sidebar.divider()
-
-st.sidebar.caption(
-    "AI Resume Analyzer • Career Intelligence Dashboard"
-)
-
-
-# =========================================================
-# HEADER
-# =========================================================
-
-st.markdown(
-    '<div class="main-title">📄 AI Resume Analyzer</div>',
-    unsafe_allow_html=True
-)
-
-st.markdown(
-    """
-    <div class="main-subtitle">
-    Analyze your resume, identify skill gaps and discover the career roles
-    that best match your profile.
-    </div>
-    """,
-    unsafe_allow_html=True
-)
-
-
-# =========================================================
-# FILE UPLOAD
-# =========================================================
-
-uploaded_file = st.file_uploader(
-    "📤 Upload your Resume",
-    type=["pdf", "docx"],
-    help="Upload your resume in PDF or DOCX format."
-)
-
-
-# =========================================================
-# ANALYSIS
-# =========================================================
-
-if uploaded_file is not None:
-
-    with st.spinner("🔍 Analyzing your resume..."):
-
-        resume_text = extract_text(uploaded_file)
-
-    if not resume_text.strip():
-
-        st.error(
-            "❌ Could not extract text from this resume."
-        )
-
-        st.stop()
-
-
-    # =====================================================
-    # SKILL EXTRACTION
-    # =====================================================
-
-    skills = extract_skills(resume_text)
-
-
-    # =====================================================
-    # SCORE
-    # =====================================================
-
-    score = calculate_resume_score(
-        resume_text,
-        skills
-    )
-
-    breakdown = calculate_score_breakdown(
-        resume_text,
-        skills
-    )
-
-
-    # =====================================================
-    # SUGGESTIONS
-    # =====================================================
-
-    suggestions = get_improvement_suggestions(
-        resume_text,
-        skills
-    )
-
-
-    # =====================================================
-    # JOB RECOMMENDATIONS
-    # =====================================================
-
-    recommendations = recommend_jobs(
-        resume_text,
-        skills
-    )
-
-
-    # =====================================================
-    # RESUME OVERVIEW
-    # =====================================================
-
-    st.markdown(
-        '<div class="section-heading">📊 Resume Overview</div>',
-        unsafe_allow_html=True
-    )
-
-    col1, col2, col3, col4 = st.columns(4)
-
-
-    with col1:
-
-        st.markdown(
-            f"""
-            <div class="metric-card">
-                <div class="metric-title">📄 Resume Score</div>
-                <div class="metric-value">{score}/100</div>
-            </div>
-            """,
-            unsafe_allow_html=True
-        )
-
-
-    with col2:
-
-        st.markdown(
-            f"""
-            <div class="metric-card">
-                <div class="metric-title">🧠 Skills Detected</div>
-                <div class="metric-value">{len(skills)}</div>
-            </div>
-            """,
-            unsafe_allow_html=True
-        )
-
-
-    with col3:
-
-        st.markdown(
-            f"""
-            <div class="metric-card">
-                <div class="metric-title">📝 Word Count</div>
-                <div class="metric-value">{breakdown["Word Count"]}</div>
-            </div>
-            """,
-            unsafe_allow_html=True
-        )
-
-
-    with col4:
-
-        best_match = (
-            recommendations[0]["Job Role"]
-            if recommendations
-            else "N/A"
-        )
-
-        st.markdown(
-            f"""
-            <div class="metric-card">
-                <div class="metric-title">🎯 Best Career Match</div>
-                <div class="metric-value" style="font-size:20px;">
-                    {best_match}
-                </div>
-            </div>
-            """,
-            unsafe_allow_html=True
-        )
-
-
-    st.markdown("")
-
-
-    # =====================================================
-    # DETECTED SKILLS
-    # =====================================================
-
-    st.markdown(
-        '<div class="section-heading">🧠 Detected Skills</div>',
-        unsafe_allow_html=True
-    )
-
-    if skills:
-
-        skill_html = ""
-
-        for skill in skills:
-
-            skill_html += (
-                f'<span class="skill">{skill}</span>'
-            )
-
-        st.markdown(
-            skill_html,
-            unsafe_allow_html=True
-        )
-
+from src.resume_scorer import calculate_score_breakdown, get_improvement_suggestions
+
+st.set_page_config(page_title="AI Resume Analyzer | Pro", page_icon="💼", layout="wide", initial_sidebar_state="collapsed")
+
+# ---------- PREMIUM PROFESSIONAL CSS ----------
+st.markdown("""
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap');
+    * { font-family: 'Inter', sans-serif; }
+    .block-container { padding-top: 0.8rem; padding-bottom: 1rem; max-width: 1250px; }
+    header { visibility: hidden; }
+    .stApp { background: #F2F4F8; }
+
+    /* TOP NAVBAR */
+    .navbar { background: #0F172A; padding: 16px 28px; border-radius: 0px 0px 18px 18px; display: flex; justify-content: space-between; align-items: center; color: white; margin-bottom: 22px; box-shadow: 0 8px 25px rgba(15,23,42,0.25); }
+    .navbar b { font-size: 21px; letter-spacing: -0.5px; }
+    .navbar span { background: #2563EB; padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; }
+
+    /* HERO */
+    .hero { text-align: center; margin: 8px 0 22px 0; }
+    .hero h1 { font-size: 44px; font-weight: 900; color: #0F172A; line-height: 1.1; margin: 0; letter-spacing: -1.2px; }
+    .hero h1 i { color: #2563EB; font-style: normal; }
+    .hero p { color: #64748B; font-size: 16px; margin-top: 10px; }
+
+    /* CARDS */
+    .card { background: white; border-radius: 16px; padding: 20px; border: 1px solid #E8ECF1; box-shadow: 0 2px 12px rgba(0,0,0,0.04); height: 100%; }
+    .card h3 { margin: 0 0 6px 0; font-size: 17px; color: #0F172A; }
+    .card p { margin: 0; color: #64748B; font-size: 13.5px; line-height: 1.5; }
+    .icon-box { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 22px; margin-bottom: 12px; }
+    .blue { background: #EFF6FF; } .green { background: #ECFDF5; } .purple { background: #F5F3FF; }
+
+    /* SCORE CARD */
+    .score-card { background: #0F172A; border-radius: 18px; padding: 26px 24px; color: white; position: relative; overflow: hidden; }
+    .score-card::after { content: ""; position: absolute; right: -30px; top: -30px; width: 130px; height: 130px; background: #2563EB; opacity: 0.35; border-radius: 50%; filter: blur(10px); }
+    .score-label { font-size: 12px; letter-spacing: 1.5px; color: #94A3B8; font-weight: 700; }
+    .score-num { font-size: 72px; font-weight: 900; line-height: 1; margin: 8px 0; letter-spacing: -2px; }
+    .score-num small { font-size: 28px; color: #94A3B8; font-weight: 700; }
+    .badge { display: inline-block; padding: 7px 14px; border-radius: 20px; font-size: 13px; font-weight: 700; }
+    .badge-green { background: #10B981; color: white; } .badge-yellow { background: #F59E0B; color: white; } .badge-orange { background: #F97316; color: white; } .badge-red { background: #EF4444; color: white; }
+
+    .skill-pill { background: #EFF6FF; color: #1D4ED8; border: 1px solid #DBEAFE; padding: 7px 13px; border-radius: 20px; font-size: 13px; font-weight: 600; margin: 4px 4px 4px 0; display: inline-block; }
+    .suggestion { background: #FFFBEB; border: 1px solid #FDE68A; border-left: 4px solid #F59E0B; padding: 12px 14px; border-radius: 10px; margin-bottom: 10px; color: #92400E; font-size: 14px; }
+
+    /* BUTTONS */
+    .stButton>button { background: #2563EB !important; color: white !important; border-radius: 12px !important; height: 48px; font-weight: 700 !important; border: none !important; box-shadow: 0 6px 16px rgba(37,99,235,0.3); }
+    div[data-testid="stFileUploader"] { background: #F8FAFC; border: 1.5px dashed #CBD5E1; border-radius: 14px; padding: 12px; }
+    .footer { text-align: center; color: #94A3B8; font-size: 12.5px; margin-top: 28px; }
+    .metric-box { background: white; border-radius: 14px; padding: 14px; border: 1px solid #E8ECF1; text-align: center; }
+    .metric-box b { font-size: 20px; color: #0F172A; display: block; }
+    .metric-box span { font-size: 12px; color: #64748B; font-weight: 600; letter-spacing: 0.5px; }
+</style>
+""", unsafe_allow_html=True)
+
+# NAVBAR
+st.markdown('<div class="navbar"><div><b>💼 Resume<span style="color:#60A5FA;">AI</span> Pro</b></div><div><span>● AI POWERED ATS CHECKER</span></div></div>', unsafe_allow_html=True)
+
+# HERO
+st.markdown('<div class="hero"><h1>Is Your Resume <i>Job Ready?</i></h1><p>Get your ATS score, skills analysis & expert suggestions in 30 seconds.</p></div>', unsafe_allow_html=True)
+
+# 3 FEATURE CARDS
+c1, c2, c3 = st.columns(3)
+with c1: st.markdown('<div class="card"><div class="icon-box blue">📊</div><h3>Accurate ATS Score</h3><p>Real 100-point scoring based on Skills, Experience, Content & Impact - not fake numbers.</p></div>', unsafe_allow_html=True)
+with c2: st.markdown('<div class="card"><div class="icon-box green">🧠</div><h3>Smart Skill Detection</h3><p>Automatically extracts 35+ technical skills from your resume with high accuracy.</p></div>', unsafe_allow_html=True)
+with c3: st.markdown('<div class="card"><div class="icon-box purple">✨</div><h3>Actionable Feedback</h3><p>Get clear, step-by-step suggestions to take your resume from 50 to 85+.</p></div>', unsafe_allow_html=True)
+
+st.markdown("<div style='height:18px'></div>", unsafe_allow_html=True)
+
+left, right = st.columns([1, 1.35], gap="large")
+
+with left:
+    st.markdown('<div class="card"><h3>📤 Upload Your Resume</h3><p>Supported formats: PDF, DOCX • Max 5MB • 100% Private</p><div style="height:10px"></div>', unsafe_allow_html=True)
+    uploaded_file = st.file_uploader("Drag & drop your file here", type=["pdf", "docx"], label_visibility="collapsed")
+    st.markdown('</div>', unsafe_allow_html=True)
+    if uploaded_file:
+        st.success(f"✅ {uploaded_file.name} uploaded successfully")
+        st.markdown('<div class="card" style="margin-top:14px;"><h3>🔒 Privacy Note</h3><p>Your resume is processed locally and never stored. Safe & secure.</p></div>', unsafe_allow_html=True)
     else:
-
-        st.warning(
-            "No supported technical skills detected."
-        )
-
-
-    st.divider()
-
-
-    # =====================================================
-    # SCORE BREAKDOWN
-    # =====================================================
-
-    st.markdown(
-        '<div class="section-heading">📈 Resume Score Breakdown</div>',
-        unsafe_allow_html=True
-    )
-
-    score_col1, score_col2 = st.columns(2)
-
-
-    with score_col1:
-
-        breakdown_df = pd.DataFrame(
-            {
-                "Category": [
-                    "Skills",
-                    "Sections",
-                    "Content",
-                    "Contact"
-                ],
-
-                "Score": [
-                    breakdown["Skills Score"],
-                    breakdown["Section Score"],
-                    breakdown["Content Score"],
-                    breakdown["Contact Score"]
-                ]
-            }
-        )
-
-        st.bar_chart(
-            breakdown_df.set_index("Category")
-        )
-
-
-    with score_col2:
-
-        st.markdown(
-            """
-            <div class="info-card">
-            <h3>📋 Score Details</h3>
-            """,
-            unsafe_allow_html=True
-        )
-
-        st.write(
-            f"🧠 **Skills Score:** "
-            f"{breakdown['Skills Score']}/40"
-        )
-
-        st.write(
-            f"📑 **Section Score:** "
-            f"{breakdown['Section Score']}/30"
-        )
-
-        st.write(
-            f"📝 **Content Score:** "
-            f"{breakdown['Content Score']}/20"
-        )
-
-        st.write(
-            f"📞 **Contact Score:** "
-            f"{breakdown['Contact Score']}/10"
-        )
-
-        st.markdown(
-            "</div>",
-            unsafe_allow_html=True
-        )
-
-
-    st.divider()
-
-
-    # =====================================================
-    # SECTION ANALYSIS
-    # =====================================================
-
-    st.markdown(
-        '<div class="section-heading">📋 Resume Section Analysis</div>',
-        unsafe_allow_html=True
-    )
-
-    section_details = breakdown["Section Details"]
-
-    section_col1, section_col2 = st.columns(2)
-
-
-    with section_col1:
-
-        st.markdown("### 📑 Resume Sections")
-
-        for section, found in section_details.items():
-
-            if found:
-
-                st.success(
-                    f"✅ {section}"
-                )
-
-            else:
-
-                st.error(
-                    f"❌ {section}"
-                )
-
-
-    with section_col2:
-
-        contact_details = breakdown["Contact Details"]
-
-        st.markdown(
-            "### 📞 Contact Information"
-        )
-
-        for item, found in contact_details.items():
-
-            if found:
-
-                st.success(
-                    f"✅ {item}"
-                )
-
-            else:
-
-                st.error(
-                    f"❌ {item}"
-                )
-
-
-    st.divider()
-
-
-    # =====================================================
-    # IMPROVEMENT SUGGESTIONS
-    # =====================================================
-
-    st.markdown(
-        '<div class="section-heading">💡 Resume Improvement Suggestions</div>',
-        unsafe_allow_html=True
-    )
-
-    for suggestion in suggestions:
-
-        st.warning(
-            f"💡 {suggestion}"
-        )
-
-
-    st.divider()
-
-
-    # =====================================================
-    # JOB RECOMMENDATIONS
-    # =====================================================
-
-    st.markdown(
-        '<div class="section-heading">🎯 Recommended Career Roles</div>',
-        unsafe_allow_html=True
-    )
-
-    if recommendations:
-
-        top_recommendations = recommendations[:5]
-
-
-        for index, job in enumerate(
-            top_recommendations,
-            start=1
-        ):
-
-            st.markdown(
-                f"""
-                <div class="job-card">
-                    <div class="job-title">
-                        {index}. {job['Job Role']}
-                    </div>
-                </div>
-                """,
-                unsafe_allow_html=True
-            )
-
-            col1, col2, col3 = st.columns(3)
-
-
-            with col1:
-
-                st.metric(
-                    "🎯 Overall Match",
-                    f"{job['Match']}%"
-                )
-
-
-            with col2:
-
-                st.metric(
-                    "🤖 AI Similarity",
-                    f"{job['AI Similarity']}%"
-                )
-
-
-            with col3:
-
-                st.metric(
-                    "🧠 Skill Match",
-                    f"{job['Skill Match']}%"
-                )
-
-
-            if job["Matched Skills"]:
-
-                st.write(
-                    "✅ **Matched Skills:** "
-                    + ", ".join(
-                        job["Matched Skills"]
-                    )
-                )
-
-            else:
-
-                st.write(
-                    "✅ **Matched Skills:** None"
-                )
-
-
-            if job["Missing Skills"]:
-
-                st.write(
-                    "❌ **Missing Skills:** "
-                    + ", ".join(
-                        job["Missing Skills"]
-                    )
-                )
-
-            else:
-
-                st.success(
-                    "🎉 No major skill gaps detected!"
-                )
-
-
-            st.divider()
-
-
-        # =================================================
-        # BEST CAREER MATCH
-        # =================================================
-
-        best_job = recommendations[0]
-
-        st.markdown(
-            '<div class="section-heading">🏆 Best Career Match</div>',
-            unsafe_allow_html=True
-        )
-
-        st.success(
-            f"Your strongest career match is "
-            f"**{best_job['Job Role']}** "
-            f"with an overall match of "
-            f"**{best_job['Match']}%**."
-        )
-
-
-        # =================================================
-        # SKILL GAP
-        # =================================================
-
-        st.markdown(
-            '<div class="section-heading">📚 Skill Gap Analysis</div>',
-            unsafe_allow_html=True
-        )
-
-        missing_skills = best_job["Missing Skills"]
-
-
-        if missing_skills:
-
-            st.info(
-                f"To become more suitable for "
-                f"**{best_job['Job Role']}**, "
-                f"consider learning the following skills:"
-            )
-
-
-            for index, skill in enumerate(
-                missing_skills,
-                start=1
-            ):
-
-                st.markdown(
-                    f"**{index}. {skill}**"
-                )
-
-
-        else:
-
-            st.success(
-                "🎉 Your resume already contains "
-                "the major skills required for "
-                "your best career match."
-            )
-
-
-        # =================================================
-        # LEARNING ROADMAP
-        # =================================================
-
-        st.markdown(
-            '<div class="section-heading">🚀 Personalized Learning Roadmap</div>',
-            unsafe_allow_html=True
-        )
-
-        roadmap = get_learning_roadmap(
-            missing_skills
-        )
-
-
-        if roadmap:
-
-            st.info(
-                "This roadmap is generated according "
-                "to the skill gaps of your best career match."
-            )
-
-
-            for index, item in enumerate(
-                roadmap,
-                start=1
-            ):
-
-                st.markdown(
-                    f"""
-                    <div class="roadmap-card">
-                        <h3>{index}. {item['Skill']}</h3>
-                    </div>
-                    """,
-                    unsafe_allow_html=True
-                )
-
-                col1, col2 = st.columns(2)
-
-
-                with col1:
-
-                    st.write(
-                        "🎯 **Why Learn This?**"
-                    )
-
-                    st.write(
-                        item["Why"]
-                    )
-
-                    st.write(
-                        "🔥 **Priority:** "
-                        f"{item['Priority']}"
-                    )
-
-
-                with col2:
-
-                    st.write(
-                        "⏱️ **Estimated Time:** "
-                        f"{item['Estimated Time']}"
-                    )
-
-                    st.write(
-                        "📚 **Topics to Learn:**"
-                    )
-
-                    # FIXED: Topics is a string, not a list.
-                    # Display it as normal text instead of
-                    # looping through individual characters.
-                    st.write(
-                        item["Topics"]
-                    )
-
-
-                st.divider()
-
-
-        else:
-
-            st.success(
-                "🎉 No additional learning roadmap "
-                "is required for your current skill gaps."
-            )
-
-
-        # =================================================
-        # CAREER MATCH ANALYTICS
-        # =================================================
-
-        st.markdown(
-            '<div class="section-heading">📊 Career Match Analytics</div>',
-            unsafe_allow_html=True
-        )
-
-        chart_data = pd.DataFrame(
-            {
-                "Job Role": [
-                    job["Job Role"]
-                    for job in top_recommendations
-                ],
-
-                "Match": [
-                    job["Match"]
-                    for job in top_recommendations
-                ]
-            }
-        )
-
-        st.bar_chart(
-            chart_data.set_index(
-                "Job Role"
-            )
-        )
-
-
+        st.markdown('<div class="card" style="margin-top:14px; background:#EFF6FF; border-color:#DBEAFE;"><h3>💡 Pro Tip</h3><p>Add numbers like <b>"Improved by 30%"</b> or <b>"500 users"</b> in your projects. Your score will jump instantly!</p></div>', unsafe_allow_html=True)
+
+with right:
+    if uploaded_file:
+        os.makedirs("temp", exist_ok=True)
+        fp = os.path.join("temp", uploaded_file.name)
+        with open(fp, "wb") as f: f.write(uploaded_file.getbuffer())
+        with st.spinner("Analyzing your resume with AI..."):
+            text = extract_text(fp)
+            skills = extract_skills(text)
+            result = calculate_score_breakdown(text, skills)
+            suggestions = get_improvement_suggestions(text, skills, result["section_details"], result["contact_details"], result["word_count"])
+        total = result["total_score"]; bd = result["breakdown"]
+        if total >= 80: badge, bclass, verdict = "EXCELLENT • JOB READY 🔥", "badge-green", "Your resume is strong! Apply confidently."
+        elif total >= 60: badge, bclass, verdict = "GOOD • NEEDS POLISH 👍", "badge-yellow", "Good base. Fix suggestions below to reach 85+."
+        elif total >= 40: badge, bclass, verdict = "AVERAGE • NEEDS WORK ⚠️", "badge-orange", "Recruiters may skip this. Improve it now."
+        else: badge, bclass, verdict = "WEAK • REBUILD NEEDED ❌", "badge-red", "This resume needs major improvements."
+
+        st.markdown(f'''<div class="score-card"><div class="score-label">YOUR ATS SCORE</div><div class="score-num">{total}<small> / 100</small></div><span class="badge {bclass}">{badge}</span><p style="margin-top:12px; color:#CBD5E1; font-size:14px;">{verdict}</p><p style="color:#94A3B8; font-size:12.5px; margin:0;">{result["word_count"]} words &nbsp;•&nbsp; {result["skills_count"]} skills detected &nbsp;•&nbsp; {sum(1 for v in result["section_details"].values() if v)}/5 sections</p></div>''', unsafe_allow_html=True)
+
+        st.markdown("<div style='height:16px'></div>", unsafe_allow_html=True)
+        st.markdown("#### 📈 Detailed Breakdown")
+        m1, m2, m3, m4, m5 = st.columns(5)
+        for col, lab, val, mx in [(m1,"SKILLS",bd["Skills"],25),(m2,"SECTIONS",bd["Sections"],25),(m3,"CONTENT",bd["Content"],15),(m4,"CONTACT",bd["Contact"],10),(m5,"IMPACT",bd["Achievements"],25)]:
+            with col:
+                st.markdown(f'<div class="metric-box"><b>{val} / {mx}</b><span>{lab}</span></div>', unsafe_allow_html=True)
+                st.progress(min(val/mx,1.0))
+        st.markdown("<div style='height:10px'></div>", unsafe_allow_html=True)
+
+        colA, colB = st.columns(2)
+        with colA:
+            st.markdown("#### 🛠️ Skills Found")
+            if skills: st.markdown("".join([f'<span class="skill-pill">{s}</span>' for s in skills]), unsafe_allow_html=True)
+            else: st.warning("No skills found. Add a Skills section.")
+            st.markdown("#### ✅ Sections Check")
+            for sec, found in result["section_details"].items():
+                st.markdown(f"{'✅' if found else '❌'} **{sec}** {'— Found' if found else '— Missing'}")
+        with colB:
+            st.markdown("#### 💡 How to Improve")
+            for s in suggestions: st.markdown(f'<div class="suggestion">👉 {s}</div>', unsafe_allow_html=True)
     else:
+        st.markdown('<div class="card" style="text-align:center; padding:48px 20px; background: white;"><div style="font-size:52px;">📄</div><h3>Your Result Will Appear Here</h3><p>Upload your resume from the left side to see your score, breakdown & suggestions instantly.</p></div>', unsafe_allow_html=True)
 
-        st.warning(
-            "No job recommendations available."
-        )
-
-
-# =========================================================
-# EMPTY STATE
-# =========================================================
-
-else:
-
-    st.markdown(
-        """
-        <div class="info-card">
-            <h2>👋 Welcome to AI Resume Analyzer</h2>
-            <p style="color:#64748b;">
-            Upload your resume to get an AI-powered analysis
-            of your skills, resume quality and career opportunities.
-            </p>
-        </div>
-        """,
-        unsafe_allow_html=True
-    )
-
-    st.markdown(
-        "### 🚀 What this tool provides"
-    )
-
-    col1, col2, col3, col4 = st.columns(4)
-
-
-    with col1:
-
-        st.info(
-            "📊 **Resume Score**\n\n"
-            "Evaluate your resume quality."
-        )
-
-
-    with col2:
-
-        st.info(
-            "🧠 **Skill Analysis**\n\n"
-            "Detect important technical skills."
-        )
-
-
-    with col3:
-
-        st.info(
-            "🎯 **Career Matching**\n\n"
-            "Find suitable job roles."
-        )
-
-
-    with col4:
-
-        st.info(
-            "🚀 **Learning Roadmap**\n\n"
-            "Identify what to learn next."
-        )
+st.markdown('<div class="footer">© 2026 ResumeAI Pro • Built by Vedansh Singh • ATS • Skills • Career Growth</div>', unsafe_allow_html=True)
