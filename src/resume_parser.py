@@ -1,58 +1,70 @@
-import os
+import pdfplumber
+import docx
+import re
 
-def extract_text(uploaded_file):
+def extract_text(fp):
     """
-    uploaded_file can be:
-    - Streamlit UploadedFile (has .name)
-    - OR file path string (like "temp/Vishal.docx")
-    Dono chalega ab
+    PDF, DOCX ya TXT file se text nikalta hai.
+    fp = Streamlit ka uploaded file ya file path
     """
-    # Agar string path aaya hai toh usse file_name nikal lo
-    if isinstance(uploaded_file, str):
-        file_path = uploaded_file
-        file_name = os.path.basename(file_path)
-        # File ko read karo
-        with open(file_path, "rb") as f:
-            file_bytes = f.read()
-        # Ab isko file jaisa banao
-        import io
-        uploaded_file = io.BytesIO(file_bytes)
-        uploaded_file.name = file_name
-
-    file_name = uploaded_file.name.lower()
-
     text = ""
 
-    # DOCX
-    if file_name.endswith(".docx"):
-        import docx
-        # BytesIO ko start se padho
-        uploaded_file.seek(0)
-        doc = docx.Document(uploaded_file)
+    # File ka naam pata karna taaki pata chale PDF hai ya DOCX
+    try:
+        filename = fp.name.lower()
+    except AttributeError:
+        filename = str(fp).lower()
+
+    # 1. Agar PDF hai
+    if filename.endswith(".pdf"):
+        with pdfplumber.open(fp) as pdf:
+            for page in pdf.pages:
+                page_text = page.extract_text()
+                if page_text:
+                    text += page_text + "\n"
+        return text
+
+    # 2. Agar DOCX hai
+    if filename.endswith(".docx"):
+        doc = docx.Document(fp)
         for para in doc.paragraphs:
             text += para.text + "\n"
-        # Tables bhi padho
-        for table in doc.tables:
-            for row in table.rows:
-                for cell in row.cells:
-                    text += cell.text + " "
-                text += "\n"
+        return text
 
-    # PDF
-    elif file_name.endswith(".pdf"):
-        import fitz  # PyMuPDF
-        uploaded_file.seek(0)
-        pdf_bytes = uploaded_file.read()
-        doc = fitz.open(stream=pdf_bytes, filetype="pdf")
-        for page in doc:
-            text += page.get_text() + "\n"
+    # 3. Agar TXT hai
+    if filename.endswith(".txt"):
+        return fp.read().decode("utf-8", errors="ignore")
 
-    else:
-        # Plain text try karo
-        try:
-            uploaded_file.seek(0)
-            text = uploaded_file.read().decode("utf-8", errors="ignore")
-        except:
-            text = ""
+    # 4. Agar kuch samajh na aaye to PDF maan ke try karo
+    try:
+        with pdfplumber.open(fp) as pdf:
+            for page in pdf.pages:
+                page_text = page.extract_text()
+                if page_text:
+                    text += page_text + "\n"
+        return text
+    except Exception:
+        return ""
 
-    return text
+def extract_email(text):
+    """Resume se email nikalne ke liye"""
+    emails = re.findall(r"[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}", text)
+    if emails:
+        return emails[0]
+    return ""
+
+def extract_phone(text):
+    """Resume se phone number nikalne ke liye"""
+    phones = re.findall(r"\+?\d[\d\s-]{8,}\d", text)
+    if phones:
+        return phones[0]
+    return ""
+
+def extract_skills(text, skills_list):
+    """Resume me kaunsi skills hai ye check karne ke liye"""
+    found_skills = []
+    text_lower = text.lower()
+    for skill in skills_list:
+        if skill.lower() in text_lower:
+            found_skills.append(skill)
+    return found_skills
